@@ -32,7 +32,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
-      - uses: "DeterminateSystems/determinate-nix-action@v3.24.2"
+      - uses: "DeterminateSystems/determinate-nix-action@v3.24.3"
       - uses: "DeterminateSystems/flakehub-push@v7"
         with:
           name: "ctran-public/nixpkgs-bin"
