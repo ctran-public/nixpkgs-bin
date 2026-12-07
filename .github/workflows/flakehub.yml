@@ -1,10 +1,7 @@
 name: flakehub
 
 on:
-  workflow_run:
-    workflows: ["ci"]
-    types: [completed]
-    branches: [main]
+  workflow_dispatch:
 
 permissions: {}
 
@@ -15,14 +12,9 @@ concurrency:
 jobs:
   flakehub-publish:
     name: publish to flakehub
-    # Only publish main pushes whose ci run succeeded, and only from the
-    # upstream repository. Actions-only bumps (see dependabot.yml) leave the
-    # packages unchanged, so they are skipped.
-    if: >-
-      github.repository == 'ctran-public/nixpkgs-bin'
-      && github.event.workflow_run.event == 'push'
-      && github.event.workflow_run.conclusion == 'success'
-      && !startsWith(github.event.workflow_run.head_commit.message, 'ci(actions):')
+    # Manual only: run from the Actions tab (or `gh workflow run flakehub.yml`).
+    # Publishes main only.
+    if: github.repository == 'ctran-public/nixpkgs-bin' && github.ref == 'refs/heads/main'
     runs-on: "ubuntu-24.04"
     permissions:
       id-token: "write"
@@ -30,7 +22,6 @@ jobs:
     steps:
       - uses: "actions/checkout@v7.0.1"
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: "DeterminateSystems/determinate-nix-action@v3.24.3"
       - uses: "DeterminateSystems/flakehub-push@v7"
@@ -39,4 +30,4 @@ jobs:
           rolling: true
           visibility: "public"
           include-output-paths: true
-          rev: ${{ github.event.workflow_run.head_sha }}
+          rev: ${{ github.sha }}
